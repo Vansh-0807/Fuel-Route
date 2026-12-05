@@ -1,0 +1,408 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06090c">
+  <script>
+    // Apply the saved theme before first paint (no flash of the wrong palette).
+    (function () {
+      try {
+        var saved = localStorage.getItem('fuelroute-theme');
+        var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        var theme = saved || (prefersLight ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'light' ? '#eef1f5' : '#06090c');
+      } catch (e) {}
+    })();
+  </script>
+  <meta name="description" content="FuelRoute — Optimal fuel-stop planner for US road trips. Learn what FuelRoute does, its use cases, and how to plan your cheapest route.">
+  <title>FuelRoute — Optimal US Fuel-Stop Route Planner</title>
+
+  <link rel="stylesheet" href="{% static 'route_planner/css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'route_planner/css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'route_planner/css/layout.css' %}">
+  <link rel="stylesheet" href="{% static 'route_planner/css/landing.css' %}">
+</head>
+<body class="landing-body">
+<div class="app landing-app">
+
+  <!-- ============================ Top bar ============================ -->
+  <header class="topbar">
+    <a class="brand" href="{% url 'landing' %}" style="text-decoration:none; color:inherit;">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.7s6 6.3 6 10.6a6 6 0 1 1-12 0C6 9 12 2.7 12 2.7z"/>
+          <path d="M9.2 13.6h5.6"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">Fuel<b>Route</b></div>
+        <div class="brand-sub">Optimal refueling map · USA</div>
+      </div>
+    </a>
+
+    <div class="topbar-spacer"></div>
+
+    <nav class="nav-links" aria-label="Landing navigation">
+      <a class="nav-link" href="#about">About</a>
+      <a class="nav-link" href="#usage">Usage</a>
+      <a class="nav-link" href="#how-to-use">How to use</a>
+    </nav>
+
+    <div class="badges">
+      <span class="badge hide-sm"><span class="pip"></span>6,738 stations</span>
+      <a class="nav-cta" href="{% url 'planner' %}">
+        Open Planner
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12h15M13 6l6 6-6 6"/>
+        </svg>
+      </a>
+
+      <button class="theme-toggle" id="theme-toggle" type="button"
+              aria-label="Switch to light mode" aria-pressed="false" title="Switch to light mode">
+        <svg class="tt-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4.2"/>
+          <path d="M12 2.6v2.2M12 19.2v2.2M4.4 12H2.2M21.8 12h-2.2M6.3 6.3L4.8 4.8M19.2 19.2l-1.5-1.5M17.7 6.3l1.5-1.5M4.8 19.2l1.5-1.5"/>
+        </svg>
+        <svg class="tt-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.5 14.6A8.6 8.6 0 1 1 9.4 3.5a6.9 6.9 0 0 0 11.1 11.1z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================ Main Content ============================ -->
+  <main class="landing-main">
+
+    <!-- Hero & Introduction -->
+    <section class="hero" aria-labelledby="hero-heading">
+      <div>
+        <div class="hero-eyebrow">
+          <span class="pip"></span>
+          US Road-Trip Fuel Optimizer
+        </div>
+        <h1 class="hero-title" id="hero-heading">
+          Welcome to <b>FuelRoute</b> — drive farther for less.
+        </h1>
+        <p class="hero-intro">
+          <strong>FuelRoute</strong> is an intelligent route and refueling planner built for US highways.
+          Enter any start and destination inside the United States to get the real driving route,
+          the cheapest OPIS fuel stations within your vehicle's 500-mile range, and a complete
+          stop-by-stop cost breakdown before you hit the road.
+        </p>
+
+        <div class="hero-actions">
+          <a class="btn-primary" href="{% url 'planner' %}">
+            Launch Route Planner
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12h15M13 6l6 6-6 6"/>
+            </svg>
+          </a>
+          <a class="btn-secondary" href="#how-to-use">
+            Read User Guide
+          </a>
+        </div>
+
+        <div class="hero-examples">
+          <span class="hero-examples-label">Try a sample trip:</span>
+          <a class="example-link" href="{% url 'planner' %}?start=Los%20Angeles%2C%20CA&finish=New%20York%2C%20NY">
+            Los Angeles <i>→</i> New York
+          </a>
+          <a class="example-link" href="{% url 'planner' %}?start=Chicago%2C%20IL&finish=Dallas%2C%20TX">
+            Chicago <i>→</i> Dallas
+          </a>
+          <a class="example-link" href="{% url 'planner' %}?start=Seattle%2C%20WA&finish=Miami%2C%20FL">
+            Seattle <i>→</i> Miami
+          </a>
+        </div>
+      </div>
+
+      <aside class="hero-card" aria-label="Vehicle and dataset specifications">
+        <div class="hero-card-head">
+          <span class="hero-card-title">Optimizer Parameters</span>
+        </div>
+
+        <div class="spec-grid">
+          <div class="spec-box">
+            <strong class="accent">500 mi</strong>
+            <span>Maximum vehicle range</span>
+          </div>
+          <div class="spec-box">
+            <strong>10 MPG</strong>
+            <span>Fuel efficiency model</span>
+          </div>
+          <div class="spec-box">
+            <strong>50 gal</strong>
+            <span>Full tank capacity</span>
+          </div>
+          <div class="spec-box">
+            <strong class="accent">6,738</strong>
+            <span>US OPIS fuel stations</span>
+          </div>
+        </div>
+
+        <div class="tier-legend">
+          <span>Station price tiers</span>
+          <div class="tier-dots">
+            <span class="tier-dot cheap">Cheap</span>
+            <span class="tier-dot mid">Mid</span>
+            <span class="tier-dot high">Expensive</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- What this app is all about -->
+    <section class="section" id="about" aria-labelledby="about-heading">
+      <div class="section-head">
+        <span class="section-kicker">What FuelRoute Is All About</span>
+        <h2 class="section-title" id="about-heading">Smart refueling instead of expensive guesswork</h2>
+        <p class="section-desc">
+          Fuel prices vary dramatically between states, highway exits, and truck stops. Stopping at the
+          nearest station only when your tank runs low can add hundreds of dollars to a long trip.
+          FuelRoute solves this by combining real highway routing with a range-aware price optimizer.
+        </p>
+      </div>
+
+      <div class="grid-2">
+        <article class="info-card">
+          <div class="info-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 20l-5.4 2V6.4L9 4.4m0 15.6l6.4 2M9 20V4.4m6.4 17.6l5-1.8V4.6l-5 1.8m0 15.6V6.4M9 4.4l6.4 2"/>
+            </svg>
+          </div>
+          <h3>Real US Driving Routes</h3>
+          <p>
+            Fetches the actual driving geometry, total mileage, and estimated drive duration between
+            any two US cities in a single routing call, then renders the route on an interactive map.
+          </p>
+        </article>
+
+        <article class="info-card">
+          <div class="info-ic amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.7s6 6.3 6 10.6a6 6 0 1 1-12 0C6 9 12 2.7 12 2.7z"/>
+            </svg>
+          </div>
+          <h3>6,738 OPIS Fuel Stations</h3>
+          <p>
+            Powered by a deduplicated US OPIS truckstop dataset. Spatial corridor indexing scans
+            stations within 10–25 miles of your route so only practical, on-corridor stops are considered.
+          </p>
+        </article>
+
+        <article class="info-card">
+          <div class="info-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>
+            </svg>
+          </div>
+          <h3>Range-Aware Look-Ahead Optimizer</h3>
+          <p>
+            Respects your 500-mile tank range at 10 MPG. At each leg, it looks ahead across reachable
+            stations and picks the lowest-priced stops so you never exceed range and always minimize cost.
+          </p>
+        </article>
+
+        <article class="info-card">
+          <div class="info-ic amber">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/>
+            </svg>
+          </div>
+          <h3>Transparent Cost &amp; Savings</h3>
+          <p>
+            Calculates departure fuel, gallons purchased per stop, leg distance, average price per
+            gallon, and estimated savings compared to unoptimized refueling.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- Usage / Use Cases -->
+    <section class="section" id="usage" aria-labelledby="usage-heading">
+      <div class="section-head">
+        <span class="section-kicker">App Usage</span>
+        <h2 class="section-title" id="usage-heading">Where and how FuelRoute helps</h2>
+        <p class="section-desc">
+          Whether you are planning a cross-country move, managing fleet fuel budgets, or comparing
+          highway fuel corridors, FuelRoute turns raw station prices into an actionable driving plan.
+        </p>
+      </div>
+
+      <div class="grid-3">
+        <article class="info-card">
+          <h3>Interstate &amp; Cross-Country Trips</h3>
+          <p>
+            Plan multi-day drives (such as LA to New York or Seattle to Miami) with confidence that
+            every refueling leg stays safely under the 500-mile limit.
+          </p>
+        </article>
+
+        <article class="info-card">
+          <h3>Pre-Trip Fuel Budgeting</h3>
+          <p>
+            Know your total fuel spend, total gallons required, and exact per-stop costs before
+            starting the engine, including departure fuel at your origin.
+          </p>
+        </article>
+
+        <article class="info-card">
+          <h3>Live Route Simulation</h3>
+          <p>
+            Use the built-in Distance Covered tracker to scrub or play through the entire drive,
+            checking remaining range and next-stop mileage at any point on the route.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- How to use this app (Guidance) -->
+    <section class="section" id="how-to-use" aria-labelledby="guide-heading">
+      <div class="section-head">
+        <span class="section-kicker">User Guidance</span>
+        <h2 class="section-title" id="guide-heading">How to use FuelRoute — step by step</h2>
+        <p class="section-desc">
+          Follow these five steps in the Route Planner to generate, inspect, and simulate your
+          optimal refueling plan.
+        </p>
+      </div>
+
+      <ol class="steps-list">
+        <li class="step-card">
+          <div class="step-num">01</div>
+          <div class="step-body">
+            <h3>Enter your Start and Finish locations</h3>
+            <p>
+              In the left panel under <strong>Plan a trip</strong>, type any US city and state in the
+              <strong>Start location</strong> and <strong>Finish location</strong> fields. Pick a
+              matching city from the autocomplete dropdown, or click one of the three preset sample
+              trips on the map to populate both fields automatically.
+            </p>
+            <div class="step-tips">
+              <span class="tip-pill">Use the swap button to reverse direction</span>
+              <span class="tip-pill">Shortcut: <code>⌘/Ctrl + Enter</code> to run</span>
+            </div>
+          </div>
+        </li>
+
+        <li class="step-card">
+          <div class="step-num">02</div>
+          <div class="step-body">
+            <h3>Click "Optimize fuel stops"</h3>
+            <p>
+              Press the lime <strong>Optimize fuel stops</strong> button. FuelRoute queries
+              <code>GET /api/route/</code>, computes the US driving route, filters OPIS stations
+              along the highway corridor, and selects the cheapest reachable stops within 500 miles.
+            </p>
+          </div>
+        </li>
+
+        <li class="step-card">
+          <div class="step-num">03</div>
+          <div class="step-body">
+            <h3>Review the Total Fuel Cost &amp; Refueling Plan</h3>
+            <p>
+              The left panel displays your animated <strong>Total fuel cost</strong>, estimated
+              savings pill, total fuel used, driving distance, drive time, and average price per
+              gallon. Below it, the <strong>Refueling plan</strong> lists your departure fuel and
+              every numbered stop with station name, city/state, mile marker, gallons, and cost.
+            </p>
+            <div class="step-tips">
+              <span class="tip-pill">Hover a stop row to highlight its map pin</span>
+              <span class="tip-pill">Click a stop row to pan &amp; open its popup</span>
+            </div>
+          </div>
+        </li>
+
+        <li class="step-card">
+          <div class="step-num">04</div>
+          <div class="step-body">
+            <h3>Track &amp; simulate your drive on the map</h3>
+            <p>
+              Once a route loads, the <strong>Distance covered</strong> bar appears at the bottom of
+              the map. Drag the slider or press the <strong>Play</strong> button to move the vehicle
+              marker along the route and watch <strong>Remaining</strong>, <strong>Next stop</strong>,
+              <strong>Range left</strong>, and <strong>Time to go</strong> update in real time. Stops
+              you have already passed are automatically dimmed in the refueling list.
+            </p>
+          </div>
+        </li>
+
+        <li class="step-card">
+          <div class="step-num">05</div>
+          <div class="step-body">
+            <h3>Switch themes or share a direct trip link</h3>
+            <p>
+              Use the sun/moon button in the top-right bar to switch between Dark and Light modes at
+              any time—your preference is saved automatically. You can also bookmark or share any
+              trip using URL parameters.
+            </p>
+            <div class="step-tips">
+              <span class="tip-pill">Example: <code>/planner/?start=Chicago,%20IL&amp;finish=Dallas,%20TX</code></span>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- Bottom CTA -->
+    <section class="cta-banner" aria-label="Launch planner">
+      <div>
+        <h2>Ready to plan your cheapest US road trip?</h2>
+        <p>Open the interactive map, pick your cities, and see your optimal fuel stops in seconds.</p>
+      </div>
+      <a class="btn-primary" href="{% url 'planner' %}">
+        Open Route Planner
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12h15M13 6l6 6-6 6"/>
+        </svg>
+      </a>
+    </section>
+
+  </main>
+
+  <footer class="landing-foot">
+    <div class="landing-foot-inner">
+      <span>FuelRoute · Range-aware US fuel-stop optimizer</span>
+      <span>500 mi max range · 10 MPG · 6,738 OPIS stations</span>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  // Theme toggle controller matching core/theme.js
+  (function () {
+    var KEY = 'fuelroute-theme';
+    var btn = document.getElementById('theme-toggle');
+    var current = document.documentElement.getAttribute('data-theme') || 'dark';
+
+    function apply(mode, persist) {
+      current = mode === 'light' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', current);
+      if (persist) {
+        try { localStorage.setItem(KEY, current); } catch (e) {}
+      }
+      if (btn) {
+        var label = current === 'light' ? 'Switch to dark mode' : 'Switch to light mode';
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
+        btn.setAttribute('aria-pressed', current === 'light' ? 'true' : 'false');
+      }
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', current === 'light' ? '#eef1f5' : '#06090c');
+    }
+
+    apply(current, false);
+    if (btn) {
+      btn.addEventListener('click', function () {
+        apply(current === 'light' ? 'dark' : 'light', true);
+      });
+    }
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+/* ============================================================
+   FuelRoute — theme tokens (dark + light)
+   Loaded in order: tokens → base → layout → components → map → responsive
+   ============================================================ */
+
+/* ============================================================
+   FuelRoute — frontend for the Django fuel-route optimizer
+   Design tokens
+   ============================================================ */
+
+
+:root {
+  /* ---- primitives ---- */
+  --ink-rgb: 255, 255, 255;        /* tints layered on the surface */
+  --shadow-rgb: 0, 0, 0;           /* drop shadows                 */
+  --accent-rgb: 200, 247, 92;      /* lime tints                   */
+  --accent-deep-rgb: 158, 222, 43;
+
+  /* ---- surfaces ---- */
+  --bg-page: #06090c;
+  --bg-bar: rgba(10, 15, 20, 0.9);
+  --panel-top: #0b1117;
+  --panel-bottom: #090d12;
+  --card-top: rgba(23, 34, 44, 0.72);
+  --card-bottom: rgba(12, 18, 24, 0.9);
+  --surface-solid: #0b1117;
+  --surface-elev: #101a22;
+  --surface-btn: #16212b;
+  --surface-inset: rgba(6, 10, 14, 0.72);
+  --surface-inset-strong: rgba(6, 10, 14, 0.95);
+  --surface-cell: rgba(9, 14, 19, 0.92);
+  --surface-cell-2: rgba(8, 13, 18, 0.9);
+  --surface-foot: rgba(7, 11, 15, 0.8);
+  --glass: rgba(12, 18, 24, 0.84);
+  --glass-strong: rgba(11, 17, 23, 0.92);
+  --muted-fill: #24313c;
+  --muted-dot: #364654;
+  --scroll-thumb: #22303b;
+  --scroll-thumb-hover: #2f4150;
+
+  /* ---- map ---- */
+  --map-bg: #0a0f14;
+  --map-vignette: rgba(4, 7, 10, 0.72);
+  --map-overlay-a: rgba(8, 13, 18, 0.22);
+  --map-overlay-b: rgba(5, 8, 11, 0.62);
+  --map-grid: rgba(255, 255, 255, 0.045);
+  --map-us-fill: rgba(200, 247, 92, 0.045);
+  --map-us-stroke: rgba(200, 247, 92, 0.16);
+  --route-line: #c8f75c;
+  --route-glow: rgba(200, 247, 92, 0.14);
+  --route-dash: #e6ff9e;
+  --car-fill: #0b1218;
+  --car-stroke: #c8f75c;
+  --car-arrow: #c8f75c;
+
+  /* ---- lines ---- */
+  --line: rgba(255, 255, 255, 0.075);
+  --line-strong: rgba(255, 255, 255, 0.14);
+
+  /* ---- type ---- */
+  --txt: #e9eff4;
+  --txt-dim: #9fafbd;
+  --txt-mute: #6d7d8b;
+  --txt-strong: #f4f9ec;
+  --txt-name: #eef4f9;
+  --txt-price: #f0f6fb;
+  --meta: #8fa1b1;
+  --placeholder: #55636f;
+  --accent-txt: #eafbd0;
+  --accent-ink: #0a1206;
+  --mk-ink: #08110a;
+  --knob: #eafbd0;
+  --warn: #ffd489;
+  --live: #b8f07a;
+  --pin-a1: #e6ffa6;
+  --pin-b1: #ffd28a;
+  --trk-fill-start: #7ec21f;
+
+  /* ---- accents ---- */
+  --lime: #c8f75c;
+  --lime-deep: #9ede2b;
+  --amber: #ffb020;
+  --red: #f8717a;
+  --green: #4ade80;
+  --blue: #6ab4ff;
+  --tier-cheap: #4ade80;
+  --tier-mid: #ffb020;
+  --tier-high: #f8717a;
+  --mk-stroke: rgba(6, 10, 14, 0.9);
+
+  --radius: 16px;
+  --radius-sm: 10px;
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, 0.85), 0 2px 6px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 12px 28px -14px rgba(0, 0, 0, 0.8);
+  --panel-w: 408px;
+}
+
+/* ============================================================
+   Light theme
+   ============================================================ */
+:root[data-theme="light"] {
+  --ink-rgb: 15, 23, 32;
+  --shadow-rgb: 20, 33, 46;
+  --accent-rgb: 101, 163, 13;
+  --accent-deep-rgb: 132, 204, 22;
+
+  --bg-page: #eef1f5;
+  --bg-bar: rgba(255, 255, 255, 0.92);
+  --panel-top: #f8fafc;
+  --panel-bottom: #eef2f6;
+  --card-top: rgba(255, 255, 255, 0.96);
+  --card-bottom: #ffffff;
+  --surface-solid: #ffffff;
+  --surface-elev: #ffffff;
+  --surface-btn: #eef2f6;
+  --surface-inset: #f2f5f8;
+  --surface-inset-strong: #ffffff;
+  --surface-cell: #fafcfd;
+  --surface-cell-2: #ffffff;
+  --surface-foot: rgba(246, 248, 250, 0.92);
+  --glass: rgba(255, 255, 255, 0.88);
+  --glass-strong: rgba(255, 255, 255, 0.95);
+  --muted-fill: #e3eaf1;
+  --muted-dot: #c3ced9;
+  --scroll-thumb: #cbd5df;
+  --scroll-thumb-hover: #aebcca;
+
+  --map-bg: #e7ecf1;
+  --map-vignette: rgba(255, 255, 255, 0.55);
+  --map-overlay-a: rgba(255, 255, 255, 0.3);
+  --map-overlay-b: rgba(236, 241, 245, 0.72);
+  --map-grid: rgba(15, 23, 32, 0.06);
+  --map-us-fill: rgba(101, 163, 13, 0.07);
+  --map-us-stroke: rgba(101, 163, 13, 0.3);
+  --route-line: #4d7c0f;
+  --route-glow: rgba(101, 163, 13, 0.22);
+  --route-dash: #ffffff;
+  --car-fill: #ffffff;
+  --car-stroke: #3f6212;
+  --car-arrow: #3f6212;
+
+  --line: rgba(15, 23, 32, 0.1);
+  --line-strong: rgba(15, 23, 32, 0.18);
+
+  --txt: #0e1922;
+  --txt-dim: #47586a;
+  --txt-mute: #6b7c8d;
+  --txt-strong: #0a121a;
+  --txt-name: #101b25;
+  --txt-price: #0e1922;
+  --meta: #64748b;
+  --placeholder: #95a3b1;
+  --accent-txt: #3f6212;
+  --accent-ink: #ffffff;
+  --mk-ink: #ffffff;
+  --knob: #ffffff;
+  --warn: #b45309;
+  --live: #4d7c0f;
+  --pin-a1: #e9fbc0;
+  --pin-b1: #ffe6bd;
+  --trk-fill-start: #84cc16;
+
+  --lime: #4d7c0f;
+  --lime-deep: #65a30d;
+  --amber: #d97706;
+  --red: #dc2626;
+  --green: #15803d;
+  --blue: #2563eb;
+  --tier-cheap: #16a34a;
+  --tier-mid: #f59e0b;
+  --tier-high: #ef4444;
+  --mk-stroke: rgba(255, 255, 255, 0.95);
+
+  --shadow-lg: 0 22px 44px -22px rgba(20, 33, 46, 0.32), 0 2px 6px rgba(20, 33, 46, 0.07);
+  --shadow-md: 0 12px 26px -16px rgba(20, 33, 46, 0.26);
+}

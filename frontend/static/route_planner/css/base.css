@@ -1,0 +1,88 @@
+/* ============================================================
+   FuelRoute — reset, typography, scrollbars, keyframes
+   Loaded in order: tokens → base → layout → components → map → responsive
+   ============================================================ */
+
+
+* { box-sizing: border-box; }
+
+html[data-theme] { color-scheme: dark; }
+html[data-theme="light"] { color-scheme: light; }
+
+body, .topbar, .panel, .card, .map-shell, .tracker, .stop, .badge, .input-shell,
+.vehicle-strip > div, .stat, .panel-foot, .example-trip, .trk-play, .legend, .trip-chip {
+  transition: background-color 0.22s ease, border-color 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+}
+
+html, body { height: 100%; }
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--txt);
+  background: var(--bg-page);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow: hidden;
+}
+
+[hidden] { display: none !important; }
+
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; }
+ol, ul { margin: 0; padding: 0; list-style: none; }
+h1, h2, h3, p { margin: 0; }
+::selection { background: rgba(var(--accent-rgb), 0.28); }
+
+/* Scrollbars */
+.panel-scroll { scrollbar-width: thin; scrollbar-color: var(--muted-fill) transparent; }
+.panel-scroll::-webkit-scrollbar { width: 10px; }
+.panel-scroll::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 99px;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+.panel-scroll::-webkit-scrollbar-thumb:hover { background: var(--scroll-thumb-hover); background-clip: content-box; }
+
+/* ============================================================
+   Animations
+   ============================================================ */
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse { 0%, 100% { opacity: 0.35; transform: scale(0.85); } 50% { opacity: 1; transform: scale(1); } }
+@keyframes sheen { to { transform: translateX(100%); } }
+@keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(0.985); } to { opacity: 1; transform: none; } }
+@keyframes rowIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-3px); }
+  75% { transform: translateX(3px); }
+}
+@keyframes dash { to { stroke-dashoffset: -32; } }
+@keyframes drawIn { to { stroke-dashoffset: 0; } }
+
+.route-dash { animation: dash 1.4s linear infinite; }
+
+/* SVG fallback map */
+.us-shape { fill: var(--map-us-fill); stroke: var(--map-us-stroke); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.grid-line { stroke: var(--map-grid); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.svg-route-glow { fill: none; stroke: rgba(var(--accent-rgb), 0.35); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; filter: blur(1.5px); }
+.svg-route {
+  fill: none;
+  stroke: var(--lime);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 8 8;
+  animation: dash 1.6s linear infinite;
+}
+.svg-mk { cursor: pointer; }
+.svg-mk circle { transition: r 0.12s ease; }
+.svg-mk text { font-family: var(--mono); font-size: 9px; font-weight: 700; fill: var(--mk-ink); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
+.svg-mk .hit { fill: transparent; }
+.svg-mk .halo { opacity: 0; transition: opacity 0.16s ease; }
+.svg-mk.is-active .halo, .svg-mk:hover .halo { opacity: 0.6; }
+.svg-mk.is-active circle.bubble, .svg-mk:hover circle.bubble { filter: brightness(1.12); }

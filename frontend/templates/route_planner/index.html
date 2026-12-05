@@ -1,0 +1,303 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#06090c">
+  <script>
+    // Apply the saved theme before first paint (no flash of the wrong palette).
+    (function () {
+      try {
+        var saved = localStorage.getItem('fuelroute-theme');
+        var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+        var theme = saved || (prefersLight ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'light' ? '#eef1f5' : '#06090c');
+      } catch (e) {}
+    })();
+  </script>
+  <meta name="description" content="Optimal fuel-stop planner for US road trips — cheapest stations within a 500-mile range, powered by the Django fuel-route API.">
+  <title>FuelRoute — Optimal Fuel Stop Planner</title>
+
+  <link rel="preconnect" href="https://unpkg.com">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <link rel="stylesheet" href="{% static 'route_planner/css/tokens.css' %}">
+  <link rel="stylesheet" href="{% static 'route_planner/css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'route_planner/css/layout.css' %}">
+  <link rel="stylesheet" href="{% static 'route_planner/css/components.css' %}">
+  <link rel="stylesheet" href="{% static 'route_planner/css/map.css' %}">
+  <link rel="stylesheet" href="{% static 'route_planner/css/responsive.css' %}">
+</head>
+<body>
+<div class="app">
+
+  <!-- ============================ Top bar ============================ -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2.7s6 6.3 6 10.6a6 6 0 1 1-12 0C6 9 12 2.7 12 2.7z"/>
+          <path d="M9.2 13.6h5.6"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">Fuel<b>Route</b></div>
+        <div class="brand-sub">Optimal refueling map · USA</div>
+      </div>
+    </div>
+
+    <div class="topbar-spacer"></div>
+
+    <div class="badges">
+      <a class="badge" href="/" style="text-decoration:none;" title="Back to FuelRoute overview &amp; guide">Guide</a>
+      <span class="badge"><span class="pip"></span>6,738 stations</span>
+
+      <button class="theme-toggle" id="theme-toggle" type="button"
+              aria-label="Switch to light mode" aria-pressed="false" title="Switch to light mode">
+        <svg class="tt-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <circle cx="12" cy="12" r="4.2"/>
+          <path d="M12 2.6v2.2M12 19.2v2.2M4.4 12H2.2M21.8 12h-2.2M6.3 6.3L4.8 4.8M19.2 19.2l-1.5-1.5M17.7 6.3l1.5-1.5M4.8 19.2l1.5-1.5"/>
+        </svg>
+        <svg class="tt-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.5 14.6A8.6 8.6 0 1 1 9.4 3.5a6.9 6.9 0 0 0 11.1 11.1z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============================ Layout ============================ -->
+  <main class="layout">
+
+    <!-- ------------------------- Left panel ------------------------- -->
+    <aside class="panel">
+      <div class="panel-scroll">
+
+        <!-- Trip form -->
+        <section class="card trip-card">
+          <div class="eyebrow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="6" cy="19" r="2.4"/><circle cx="18" cy="5" r="2.4"/><path d="M8.4 19h5.1a3 3 0 0 0 3-3V8.4"/>
+            </svg>
+            Plan a trip
+          </div>
+
+          <div class="field-block">
+            <div class="route-rail">
+              <span class="rail-dot"></span>
+              <span class="rail-line"></span>
+              <span class="rail-dot end"></span>
+            </div>
+
+            <div>
+              <div class="field" id="field-start">
+                <label for="input-start">Start location</label>
+                <div class="input-shell">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"/></svg>
+                  <input id="input-start" type="text" placeholder="Los Angeles, CA" autocomplete="off" spellcheck="false" aria-label="Start location">
+                  <button class="ghost-x" type="button" aria-label="Clear start">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                  </button>
+                </div>
+                <ul class="ac" id="ac-start" role="listbox" aria-label="Start suggestions"></ul>
+              </div>
+
+              <div class="field" id="field-finish">
+                <label for="input-finish">Finish location</label>
+                <div class="input-shell">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s7-5.6 7-11.2A7 7 0 0 0 5 9.8C5 15.4 12 21 12 21z"/><circle cx="12" cy="9.6" r="2.5"/></svg>
+                  <input id="input-finish" type="text" placeholder="New York, NY" autocomplete="off" spellcheck="false" aria-label="Finish location">
+                  <button class="ghost-x" type="button" aria-label="Clear finish">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                  </button>
+                </div>
+                <ul class="ac" id="ac-finish" role="listbox" aria-label="Finish suggestions"></ul>
+              </div>
+            </div>
+          </div>
+
+          <button class="swap-btn" id="swap-btn" type="button" title="Swap start and finish" aria-label="Swap start and finish">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M7 4v16M7 4L4 7M7 4l3 3M17 20V4M17 20l3-3M17 20l-3-3"/>
+            </svg>
+          </button>
+
+          <div class="vehicle-strip">
+            <div><strong>500</strong><span>mi range</span></div>
+            <div><strong>10</strong><span>mpg</span></div>
+            <div><strong>50</strong><span>gal tank</span></div>
+          </div>
+
+          <button class="cta" id="plan-btn" type="button">
+            <span class="spin" aria-hidden="true"></span>
+            <span class="cta-label">Optimize fuel stops</span>
+            <svg class="cta-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 12h15M13 6l6 6-6 6"/>
+            </svg>
+          </button>
+
+          <p class="hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01" stroke-linecap="round"/></svg>
+            Cheapest stations reachable within range · US locations only · ⌘/Ctrl + ↵ to run
+          </p>
+        </section>
+
+        <!-- Results -->
+        <div class="results" id="results" hidden>
+          <div class="card summary-card">
+            <div class="total-label"><span class="live-dot"></span>Total fuel cost</div>
+            <div class="total">
+              <span class="cur">$</span><span class="int" id="total-int">0</span><span class="frac" id="total-frac">.00</span>
+            </div>
+            <div>
+              <span class="save-pill" id="save-pill" hidden>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 15l7-7 7 7"/></svg>
+                saved <b id="save-amount">$0.00</b>
+              </span>
+              <span class="save-note">vs. unoptimized stops</span>
+            </div>
+            <dl class="stat-grid">
+              <div class="stat"><dt>Fuel used</dt><dd id="stat-fuel">—</dd></div>
+              <div class="stat"><dt>Distance</dt><dd id="stat-distance">—</dd></div>
+              <div class="stat"><dt>Drive time</dt><dd id="stat-duration">—</dd></div>
+              <div class="stat"><dt>Avg price</dt><dd id="stat-avg">—</dd></div>
+            </dl>
+          </div>
+
+          <div class="card stops-card">
+            <div class="card-head">
+              <h2>Refueling plan</h2>
+              <span class="spacer"></span>
+              <span class="chip-count" id="stop-count">0 stops</span>
+            </div>
+            <ol class="stops" id="stop-list"></ol>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel-foot" id="footer-meta">
+        <span>range-aware optimizer</span><span class="dotsep"></span><span>6,738 stations</span>
+      </div>
+    </aside>
+
+    <!-- ------------------------- Map ------------------------- -->
+    <section class="map-shell">
+      <div class="map" id="map"></div>
+      <div id="map-svg" aria-hidden="true"></div>
+
+      <div class="map-topbar">
+        <div class="legend">
+          <div class="lg-title">Legend</div>
+          <div class="legend-row"><span class="lg-key a"></span>Start</div>
+          <div class="legend-row"><span class="lg-key b"></span>Finish</div>
+          <div class="legend-row"><span class="lg-key cheap"></span>Cheap stop</div>
+          <div class="legend-row"><span class="lg-key mid"></span>Mid</div>
+          <div class="legend-row"><span class="lg-key high"></span>Expensive</div>
+        </div>
+        <div class="map-side">
+          <div class="trip-chips" id="trip-chips"></div>
+          <div class="weather-card" id="station-weather" hidden></div>
+          <div class="route-weather-card" id="route-weather" hidden></div>
+          <div class="map-note" id="map-foot-note" hidden>
+            <span class="pill warn">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16v.01" stroke-linecap="round"/></svg>
+              Map tiles offline — schematic route view
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="map-overlay" id="map-empty">
+        <div class="empty-card">
+          <div class="empty-ic">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 20l-5.4 2V6.4L9 4.4m0 15.6l6.4 2M9 20V4.4m6.4 17.6l5-1.8V4.6l-5 1.8m0 15.6V6.4M9 4.4l6.4 2"/>
+            </svg>
+          </div>
+          <h2>Map your cheapest route</h2>
+          <p>Enter a start and finish inside the USA. We search the OPIS fuel-price dataset for the lowest-priced stations within your 500-mile range, then plot every required stop.</p>
+          <div class="example-row">
+            <button class="example-trip" type="button" data-start="Los Angeles, CA" data-finish="New York, NY">
+              LA <i>→</i> New York
+            </button>
+            <button class="example-trip" type="button" data-start="Chicago, IL" data-finish="Dallas, TX">
+              Chicago <i>→</i> Dallas
+            </button>
+            <button class="example-trip" type="button" data-start="Seattle, WA" data-finish="Miami, FL">
+              Seattle <i>→</i> Miami
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Distance covered tracker -->
+      <div class="tracker" id="tracker" hidden>
+        <div class="trk-top">
+          <div class="trk-title">
+            <span class="trk-ic">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 3l16 9-16 9 4.6-9z"/></svg>
+            </span>
+            <span>Distance covered</span>
+          </div>
+          <div class="trk-readout">
+            <b id="trk-covered">0</b><span>mi</span><em id="trk-pct">0%</em>
+          </div>
+          <button class="trk-play" id="trk-play" type="button" aria-label="Simulate the drive" title="Drive the route">
+            <svg class="ic-play" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5l13 7.5-13 7.5z"/></svg>
+            <svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4.5" width="4.4" height="15" rx="1.2"/><rect x="13.6" y="4.5" width="4.4" height="15" rx="1.2"/></svg>
+          </button>
+        </div>
+
+        <div class="trk-track">
+          <div class="trk-rail"></div>
+          <div class="trk-fill" id="trk-fill"></div>
+          <div class="trk-ticks" id="trk-ticks"></div>
+          <div class="trk-knob" id="trk-knob"></div>
+          <input class="trk-range" id="trk-range" type="range" min="0" max="0" step="0.5" value="0"
+                 aria-label="Distance covered along the route">
+        </div>
+
+        <dl class="trk-stats">
+          <div><dt>Remaining</dt><dd id="trk-remaining">—</dd></div>
+          <div><dt>Next stop</dt><dd id="trk-next">—</dd></div>
+          <div><dt>Range left</dt><dd id="trk-range-left">—</dd></div>
+          <div><dt>Time to go</dt><dd id="trk-time-to-go">—</dd></div>
+        </dl>
+      </div>
+
+      <div class="map-overlay" id="map-loading" hidden>
+        <div class="loading-card">
+          <div class="radar"></div>
+          <strong>Optimizing fuel stops</strong>
+          <small>scanning stations within 500 mi range…</small>
+        </div>
+      </div>
+
+    </section>
+  </main>
+</div>
+
+<div class="toast-host" id="toast-host"></div>
+
+<script>
+  window.__leafletFailed = false;
+</script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        onerror="window.__leafletFailed = true; document.documentElement.classList.add('no-leaflet');"></script>
+<!-- Demo data (remove once /api/route/ is live) -->
+<script src="{% static 'route_planner/js/mock.js' %}"></script>
+
+<!-- App: core -> api -> map -> ui -> main (order matters, no bundler) -->
+<script src="{% static 'route_planner/js/core/utils.js' %}"></script>
+<script src="{% static 'route_planner/js/core/dom.js' %}"></script>
+<script src="{% static 'route_planner/js/core/theme.js' %}"></script>
+<script src="{% static 'route_planner/js/api/client.js' %}"></script>
+<script src="{% static 'route_planner/js/map/weather.js' %}"></script>
+<script src="{% static 'route_planner/js/map/map-view.js' %}"></script>
+<script src="{% static 'route_planner/js/map/tracker.js' %}"></script>
+<script src="{% static 'route_planner/js/ui/autocomplete.js' %}"></script>
+<script src="{% static 'route_planner/js/ui/results.js' %}"></script>
+<script src="{% static 'route_planner/js/ui/planner.js' %}"></script>
+<script src="{% static 'route_planner/js/main.js' %}"></script>
+</body>
+</html>

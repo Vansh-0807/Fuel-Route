@@ -1,0 +1,138 @@
+/* ============================================================
+   FuelRoute — app shell, top bar, panel frame
+   Loaded in order: tokens → base → layout → components → map → responsive
+   ============================================================ */
+
+/* ============================================================
+   Shell
+   ============================================================ */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  position: relative;
+}
+
+.app::before {
+  content: "";
+  position: absolute;
+  inset: -30% 40% 60% -20%;
+  background: radial-gradient(circle at 30% 30%, rgba(var(--accent-deep-rgb), 0.1), transparent 62%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ---- Top bar ---- */
+.topbar {
+  position: relative;
+  z-index: 3;
+  flex: 0 0 auto;
+  height: 62px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 18px;
+  background: var(--bg-bar);
+  border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(14px);
+}
+
+.brand { display: flex; align-items: center; gap: 11px; min-width: 0; flex: 0 1 auto; overflow: hidden; }
+
+.brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(145deg, var(--lime), var(--lime-deep));
+  color: var(--accent-ink);
+  box-shadow: 0 6px 18px -6px rgba(var(--accent-deep-rgb), 0.7), inset 0 -1px 0 rgba(var(--shadow-rgb), 0.2);
+  flex: 0 0 auto;
+}
+.brand-mark svg { width: 19px; height: 19px; display: block; }
+
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+.brand-name {
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: -0.2px;
+  display: block;
+}
+.brand-name b { color: var(--lime); font-weight: 700; }
+.brand-sub { font-size: 11.5px; color: var(--txt-mute); white-space: nowrap; }
+
+.topbar-spacer { flex: 1 1 auto; }
+
+.badges { display: flex; align-items: center; gap: 8px; }
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 27px;
+  padding: 0 10px;
+  border-radius: 99px;
+  border: 1px solid var(--line);
+  background: rgba(var(--ink-rgb), 0.03);
+  font-size: 11.5px;
+  color: var(--txt-dim);
+  white-space: nowrap;
+}
+.badge .pip { width: 6px; height: 6px; border-radius: 99px; background: var(--green); box-shadow: 0 0 8px var(--green); }
+.badge.is-mock { color: var(--warn); border-color: rgba(217, 119, 6, 0.35); background: rgba(217, 119, 6, 0.1); }
+.badge.is-mock .pip { background: var(--amber); box-shadow: 0 0 8px var(--amber); }
+.badge.is-live { color: var(--live); border-color: rgba(var(--accent-deep-rgb), 0.32); background: rgba(var(--accent-deep-rgb), 0.09); }
+.badge.is-live .pip { background: var(--lime); box-shadow: 0 0 8px var(--lime); }
+.badge code { font-family: var(--mono); font-size: 10.5px; color: var(--txt-mute); }
+.badge.hide { display: none; }
+
+.icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  color: var(--txt-dim);
+  border: 1px solid transparent;
+  transition: 0.16s ease;
+}
+.icon-btn:hover { color: var(--txt); background: rgba(var(--ink-rgb), 0.055); border-color: var(--line); }
+.icon-btn svg { width: 16px; height: 16px; }
+
+
+/* ---- theme toggle ---- */
+.theme-toggle {
+  position: relative;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  color: var(--txt-dim);
+  border: 1px solid var(--line);
+  background: rgba(var(--ink-rgb), 0.03);
+  overflow: hidden;
+  transition: 0.16s ease;
+}
+.theme-toggle:hover { color: var(--txt); border-color: var(--line-strong); background: rgba(var(--ink-rgb), 0.07); }
+.theme-toggle svg {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.28s ease;
+}
+.theme-toggle .tt-sun { transform: rotate(0) scale(1); opacity: 1; }
+.theme-toggle .tt-moon { transform: rotate(-70deg) scale(0.5); opacity: 0; }
+:root[data-theme="light"] .theme-toggle .tt-sun { transform: rotate(70deg) scale(0.5); opacity: 0; }
+:root[data-theme="light"] .theme-toggle .tt-moon { transform: rotate(0) scale(1); opacity: 1; }
+
+/* ---- Layout ---- */
+.layout {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: var(--panel-w) minmax(0, 1fr);
+}

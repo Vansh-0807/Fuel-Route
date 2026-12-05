@@ -1,0 +1,35 @@
+/* ============================================================
+   FuelRoute — breakpoints
+   Loaded in order: tokens → base → layout → components → map → responsive
+   ============================================================ */
+
+/* ============================================================
+   Responsive
+   ============================================================ */
+@media (max-width: 1080px) {
+  :root { --panel-w: 360px; }
+  .trip-chips { display: none; }
+}
+
+@media (max-width: 860px) {
+  body { overflow: auto; }
+  .app { height: auto; min-height: 100dvh; }
+  .layout { grid-template-columns: 1fr; }
+  .map-shell { order: -1; height: 46dvh; min-height: 300px; }
+  .panel { border-right: 0; border-top: 1px solid var(--line); min-height: 54dvh; }
+  .panel-scroll { overflow: visible; }
+  .topbar { height: 56px; padding: 0 12px; position: sticky; top: 0; z-index: 40; }
+  .brand-sub { display: none; }
+  .badge code { display: none; }
+  /* only the API-state badge + theme toggle fit next to the wordmark */
+  .badges { flex: 0 0 auto; }
+  .badges .badge:nth-child(1),
+  .badges .badge:nth-child(2) { display: none; }
+  .legend { padding: 7px 9px; font-size: 10px; }
+  .map-note { display: none; }
+  .tracker { width: calc(100% - 24px); bottom: 10px; padding: 9px 11px 8px; border-radius: 12px; }
+  .leaflet-control-zoom { display: none !important; }
+  .leaflet-bottom.leaflet-right { bottom: 84px; }
+  .trk-stats { display: none; }
+  .trk-readout b { font-size: 17px; }
+}
